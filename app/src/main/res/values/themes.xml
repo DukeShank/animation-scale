@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3, light or dark following the system setting. Colours come from the
+         wallpaper palette when available (applied in MainActivity). -->
+    <style name="Theme.AnimationScale" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

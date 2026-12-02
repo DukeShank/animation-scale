@@ -1,0 +1,12 @@
+# Build output and IDE files
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+local.properties
+*.log
+# Signing key: never commit it
+keystore/
+*.jks
+*.zip
