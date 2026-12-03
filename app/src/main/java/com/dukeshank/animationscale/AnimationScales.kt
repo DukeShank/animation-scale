@@ -50,9 +50,13 @@ object AnimationScales {
         return if (allSaved) WriteResult.WRITTEN else WriteResult.NOT_SAVED
     }
 
-    /** Text for a stored value: "Off" for 0, otherwise the number with an x, e.g. "0.5x". */
-    fun label(value: Float): String =
-        if (value == 0f) "Off" else value.toString().removeSuffix(".0") + "x"
+    /**
+     * Text for a stored value: [offText] for 0, otherwise the number with an x, e.g. "0.5x".
+     * The screen passes R.string.speed_off as [offText], so the word "Off" is written only in
+     * strings.xml.
+     */
+    fun label(value: Float, offText: String): String =
+        if (value == 0f) offText else value.toString().removeSuffix(".0") + "x"
 
     /** The preset all three settings share, or null when they differ or match no preset. */
     fun commonPreset(values: List<Float>): Float? {

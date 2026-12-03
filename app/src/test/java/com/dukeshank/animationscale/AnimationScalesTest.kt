@@ -85,6 +85,15 @@ class AnimationScalesTest {
     }
 
     @Test
+    fun `label uses the given off text for 0 and the number with x otherwise`() {
+        // A text other than "Off" proves that the label comes from the parameter.
+        assertEquals("Aus", AnimationScales.label(0f, "Aus"))
+        assertEquals("0.5x", AnimationScales.label(0.5f, "Aus"))
+        assertEquals("1x", AnimationScales.label(1f, "Aus"))
+        assertEquals("1.5x", AnimationScales.label(1.5f, "Aus"))
+    }
+
+    @Test
     fun `common preset is found only when all three values match a preset`() {
         for (value in AnimationScales.PRESETS) {
             assertEquals(value, AnimationScales.commonPreset(listOf(value, value, value)))

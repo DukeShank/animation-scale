@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.res.ColorStateList
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -76,7 +77,10 @@ class MainActivity : AppCompatActivity() {
         copyButton.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard.setPrimaryClip(ClipData.newPlainText("ADB command", grantCommand))
-            Snackbar.make(root, R.string.copied, Snackbar.LENGTH_SHORT).show()
+            // Android 13 and later confirm a copy themselves; a second message would repeat it.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                Snackbar.make(root, R.string.copied, Snackbar.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -96,7 +100,7 @@ class MainActivity : AppCompatActivity() {
      * Android saved it; this function only carries out the write and shows the answer.
      */
     private fun applyScale(value: Float) {
-        val label = AnimationScales.label(value)
+        val label = AnimationScales.label(value, getString(R.string.speed_off))
         try {
             val result = AnimationScales.write(value) { key, v ->
                 Settings.Global.putFloat(contentResolver, key, v)
@@ -131,7 +135,8 @@ class MainActivity : AppCompatActivity() {
         copyButton.visibility = if (granted) View.GONE else View.VISIBLE
 
         val values = AnimationScales.KEYS.map { Settings.Global.getFloat(contentResolver, it, 1f) }
-        values.forEachIndexed { i, v -> valueViews[i].text = AnimationScales.label(v) }
+        val offText = getString(R.string.speed_off)
+        values.forEachIndexed { i, v -> valueViews[i].text = AnimationScales.label(v, offText) }
 
         val preset = AnimationScales.commonPreset(values)
         updatingUi = true

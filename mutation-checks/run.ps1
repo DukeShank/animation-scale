@@ -24,6 +24,8 @@ $expected = [ordered]@{
         'a setting Android does not save is reported, and the others are still written')
     '4-stop-after-failure.patch' = @(
         'a setting Android does not save is reported, and the others are still written')
+    '5-off-text-ignored.patch' = @(
+        'label uses the given off text for 0 and the number with x otherwise')
 }
 
 # Windows PowerShell 5.1 turns error output of programs into script errors under 'Stop', so

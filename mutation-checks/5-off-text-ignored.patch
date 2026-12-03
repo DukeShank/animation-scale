@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -56,7 +56,7 @@ object AnimationScales {
+      * strings.xml.
+      */
+     fun label(value: Float, offText: String): String =
+-        if (value == 0f) offText else value.toString().removeSuffix(".0") + "x"
++        if (value == 0f) "Off" else value.toString().removeSuffix(".0") + "x"
+ 
+     /** The preset all three settings share, or null when they differ or match no preset. */
+     fun commonPreset(values: List<Float>): Float? {
