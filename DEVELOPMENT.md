@@ -59,7 +59,9 @@ The `keytool` line checks the password before the build; it must print a line st
 `animscale,` and containing `PrivateKeyEntry`. If it reports an incorrect password, start again
 from the `Read-Host` line. The last line prints the APK's SHA-256 checksum.
 
-The signed APK is `app\build\outputs\apk\release\app-release.apk`. The signing key is
+The signed APK is `app\build\outputs\apk\release\app-release.apk`. Without the keystore (for
+example on GitHub's machines), the release build produces an unsigned APK instead.
+The signing key is
 `keystore\animscale-release.jks` (alias `animscale`). It is kept out of version control and must
 be backed up outside the project: without it, no update can be installed over an existing copy.
 

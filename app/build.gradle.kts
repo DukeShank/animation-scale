@@ -17,10 +17,13 @@ android {
         versionName = "1.2"
     }
 
+    // The release key lives in the keystore folder, which .gitignore keeps out of version control.
+    // It exists only on the maintainer's PC.
+    val releaseKeystore = rootProject.file("keystore/animscale-release.jks")
+
     signingConfigs {
         create("release") {
-            // The key lives in the keystore folder, which .gitignore keeps out of version control.
-            storeFile = rootProject.file("keystore/animscale-release.jks")
+            storeFile = releaseKeystore
             keyAlias = "animscale"
             // Passwords come from environment variables set only in the current PowerShell
             // window, so they are never stored in a file.
@@ -38,7 +41,11 @@ android {
         release {
             // The app is tiny; code shrinking would only make it harder to inspect.
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            // Signed where the keystore exists. Elsewhere (for example GitHub's CodeQL build, which
+            // runs "assemble") the release APK is built unsigned instead of failing; an unsigned
+            // APK cannot be installed, and releases are checked with apksigner before publishing.
+            signingConfig =
+                if (releaseKeystore.exists()) signingConfigs.getByName("release") else null
         }
     }
 
