@@ -6,8 +6,8 @@ this script applies it, runs the unit tests, removes it again, and checks that e
 expected tests failed. A patch whose expected tests did not fail means a test is not doing its
 job.
 
-Run it from PowerShell, in any folder:
-    powershell -ExecutionPolicy Bypass -File "C:\Projects\Animation Scale\mutation-checks\run.ps1"
+Run it from PowerShell, in the project folder:
+    powershell -ExecutionPolicy Bypass -File .\mutation-checks\run.ps1
 
 Gradle's output goes to mutation-checks\last-run.log (ignored by Git through *.log).
 #>
@@ -26,6 +26,8 @@ $expected = [ordered]@{
         'a setting Android does not save is reported, and the others are still written')
     '5-off-text-ignored.patch' = @(
         'label uses the given off text for 0 and the number with x otherwise')
+    '6-reflow-keeps-line-breaks.patch' = @(
+        'lines inside a paragraph are joined and paragraphs stay separate')
 }
 
 # Windows PowerShell 5.1 turns error output of programs into script errors under 'Stop', so

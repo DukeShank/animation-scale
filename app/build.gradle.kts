@@ -13,8 +13,8 @@ android {
         applicationId = "com.dukeshank.animationscale"
         minSdk = 30
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     signingConfigs {
@@ -27,6 +27,11 @@ android {
             storePassword = System.getenv("ANIMSCALE_KEYSTORE_PASSWORD")
             keyPassword = System.getenv("ANIMSCALE_KEY_PASSWORD")
         }
+    }
+
+    buildFeatures {
+        // BuildConfig.VERSION_NAME lets the About dialog show versionName from defaultConfig.
+        buildConfig = true
     }
 
     buildTypes {

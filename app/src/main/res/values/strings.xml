@@ -5,9 +5,10 @@
     <string name="status_granted_title">Ready</string>
     <string name="status_granted_text">This app can change the animation scales.</string>
     <string name="status_missing_title">Permission needed</string>
-    <string name="status_missing_text">Grant it once from the PC with ADB:\n%1$s</string>
+    <string name="status_missing_text">Grant it once from the PC with ADB:\n%1$s\n\nStep-by-step setup: see the README on the project page.</string>
     <string name="copy_command">Copy ADB command</string>
     <string name="copied">Command copied</string>
+    <string name="setup_guide">Setup guide</string>
 
     <string name="speed_title">Animation speed</string>
     <string name="speed_subtitle">Sets the window, transition and animator duration scales together.</string>
@@ -24,6 +25,17 @@
     <string name="value_window">Window animation scale</string>
     <string name="value_transition">Transition animation scale</string>
     <string name="value_animator">Animator duration scale</string>
+
+    <!-- About dialog. The repository address is written once, in repo_url. -->
+    <string name="repo_url" translatable="false">https://github.com/DukeShank/animation-scale</string>
+    <string name="about_title">About</string>
+    <string name="about_dialog_title">About Animation Scale</string>
+    <string name="about_text">Version %1$s\n\nSets the window, transition and animator duration scales together, so that Developer options can stay switched off.\n\nPrivacy: the app has no internet permission and collects no data. Of the phone settings, it changes only the three animation scales.\n\nDisclaimer: the app changes system settings through a permission granted with ADB. It is provided as is, without warranty of any kind. Uninstalling the app does not reset the scales; choose 1x first.\n\nSource code and issues: %2$s\n\nLicense: Apache License 2.0. Includes AndroidX, Material Components for Android and the Kotlin standard library, all under the Apache License 2.0.</string>
+    <string name="about_close">Close</string>
+    <string name="about_source">Source code</string>
+    <string name="about_licenses">Licenses</string>
+    <string name="licenses_title">Apache License 2.0</string>
+    <string name="no_browser">No app found to open the address.</string>
 
     <string name="footer">Values stay set after a restart. Switching Developer options off resets them to 1x; open this app and choose again.</string>
 </resources>

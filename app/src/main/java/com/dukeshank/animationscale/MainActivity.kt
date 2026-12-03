@@ -2,32 +2,37 @@ package com.dukeshank.animationscale
 
 import android.Manifest
 import android.content.ClipData
+import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 
 /** The app's only screen. The layout is in res/layout/activity_main.xml. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var root: View
-    private lateinit var statusIcon: ImageView
     private lateinit var statusTitle: TextView
     private lateinit var statusText: TextView
     private lateinit var copyButton: MaterialButton
+    private lateinit var setupButton: MaterialButton
     private lateinit var speedGroup: MaterialButtonToggleGroup
     private lateinit var speedCustom: TextView
     private lateinit var valueViews: List<TextView>
@@ -48,10 +53,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         root = findViewById(R.id.root)
-        statusIcon = findViewById(R.id.status_icon)
         statusTitle = findViewById(R.id.status_title)
         statusText = findViewById(R.id.status_text)
         copyButton = findViewById(R.id.copy_button)
+        setupButton = findViewById(R.id.setup_button)
         speedGroup = findViewById(R.id.speed_group)
         speedCustom = findViewById(R.id.speed_custom)
         valueViews = listOf(
@@ -62,6 +67,19 @@ class MainActivity : AppCompatActivity() {
 
         // Apps targeting Android 15 and later draw behind the status and navigation bars.
         // This keeps the content clear of them.
+        // The (i) icon in the top bar opens the About dialog.
+        findViewById<MaterialToolbar>(R.id.toolbar).apply {
+            inflateMenu(R.menu.main_menu)
+            setOnMenuItemClickListener { item ->
+                if (item.itemId == R.id.action_about) {
+                    showAbout()
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -73,6 +91,9 @@ class MainActivity : AppCompatActivity() {
             val index = presetButtons.indexOf(checkedId)
             if (index >= 0) applyScale(AnimationScales.PRESETS[index])
         }
+
+        // Opens the project page, where GitHub shows the README with the step-by-step setup.
+        setupButton.setOnClickListener { openAddress(getString(R.string.repo_url)) }
 
         copyButton.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
@@ -87,6 +108,44 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+    }
+
+    /**
+     * Shows version, purpose, privacy, disclaimer, source address and license. "Source code"
+     * opens the repository in the browser (the app itself has no internet permission);
+     * "Licenses" shows the full Apache License 2.0 text from res/raw.
+     */
+    private fun showAbout() {
+        val repoUrl = getString(R.string.repo_url)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.about_dialog_title)
+            .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME,
+                repoUrl.removePrefix("https://")))
+            .setPositiveButton(R.string.about_close, null)
+            .setNegativeButton(R.string.about_source) { _, _ -> openAddress(repoUrl) }
+            .setNeutralButton(R.string.about_licenses) { _, _ -> showLicense() }
+            .show()
+    }
+
+    /** Shows the Apache License 2.0, which covers this app and the libraries it includes. */
+    private fun showLicense() {
+        val text = resources.openRawResource(R.raw.license_apache_2_0)
+            .bufferedReader().use { it.readText() }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.licenses_title)
+            // The file has a line break after about 80 characters; the dialog wraps by itself.
+            .setMessage(TextReflow.reflow(text))
+            .setPositiveButton(R.string.about_close, null)
+            .show()
+    }
+
+    /** Opens [address] in the app the user chose for web addresses, usually the browser. */
+    private fun openAddress(address: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+        } catch (e: ActivityNotFoundException) {
+            Snackbar.make(root, R.string.no_browser, Snackbar.LENGTH_LONG).show()
+        }
     }
 
     /** True once the permission has been granted with ADB. */
@@ -125,14 +184,18 @@ class MainActivity : AppCompatActivity() {
     /** Reads the permission state and the three settings, and shows them. */
     private fun refresh() {
         val granted = permissionGranted()
-        val iconColor = MaterialColors.getColor(statusIcon,
+        // The icon in front of the title: a tick when ready, a warning while the permission is
+        // missing, tinted with the theme's primary or error colour.
+        val iconColor = MaterialColors.getColor(statusTitle,
             if (granted) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError)
-        statusIcon.setImageResource(if (granted) R.drawable.ic_check_circle else R.drawable.ic_warning)
-        statusIcon.imageTintList = ColorStateList.valueOf(iconColor)
+        statusTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (granted) R.drawable.ic_check_circle else R.drawable.ic_warning, 0, 0, 0)
+        TextViewCompat.setCompoundDrawableTintList(statusTitle, ColorStateList.valueOf(iconColor))
         statusTitle.setText(if (granted) R.string.status_granted_title else R.string.status_missing_title)
         statusText.text = if (granted) getString(R.string.status_granted_text)
             else getString(R.string.status_missing_text, grantCommand)
         copyButton.visibility = if (granted) View.GONE else View.VISIBLE
+        setupButton.visibility = copyButton.visibility
 
         val values = AnimationScales.KEYS.map { Settings.Global.getFloat(contentResolver, it, 1f) }
         val offText = getString(R.string.speed_off)

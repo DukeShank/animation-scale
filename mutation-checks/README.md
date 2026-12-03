@@ -11,17 +11,18 @@ whenever a test or the code it tests changes.
 | `3-save-result-ignored.patch` | `write()` ignores whether Android saved a setting |
 | `4-stop-after-failure.patch` | `write()` stops after the first setting that was not saved |
 | `5-off-text-ignored.patch` | `label()` shows a fixed "Off" instead of the text it is given |
+| `6-reflow-keeps-line-breaks.patch` | `TextReflow.reflow()` keeps the line breaks inside paragraphs |
 
 The tests each patch must make fail are listed once, at the top of `run.ps1`.
 
-## Run all checks
+## Run all checks (PowerShell, in the project folder)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Projects\Animation Scale\mutation-checks\run.ps1"
+powershell -ExecutionPolicy Bypass -File .\mutation-checks\run.ps1
 ```
 
 The script first runs the tests without any mistake, then applies each patch, runs the tests,
-removes the patch, and prints one line per patch. It ends with `Result: all 5 mistakes were
+removes the patch, and prints one line per patch. It ends with `Result: all 6 mistakes were
 caught by the expected tests.` Gradle's output goes to `last-run.log` in this folder.
 
 ## Add a mistake

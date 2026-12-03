@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/TextReflow.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/TextReflow.kt
+@@ -17,7 +17,7 @@
+     fun reflow(text: String): String =
+         text.replace("\r\n", "\n")
+             .split(paragraphBreak)
+-            .map { it.trim().replace(whitespace, " ") }
++            .map { it.trim() }
+             .filter { it.isNotEmpty() }
+             .joinToString("\n\n")
+ }
