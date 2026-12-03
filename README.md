@@ -12,16 +12,23 @@ animator duration) to Off, 0.5x or 1x, so that Developer options can stay switch
 - Values are stored by Android and survive restarts. Switching Developer options off later
   resets them to 1x; open the app and tap a value again.
 
-## Test (Windows PowerShell, in this folder)
+## Checks before every push (Windows PowerShell, in this folder)
 
 ```
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat --no-daemon :app:testDebugUnitTest
 powershell -ExecutionPolicy Bypass -File .\mutation-checks\run.ps1
+.\gradlew.bat --no-daemon :app:lintDebug
 ```
 
-The second command runs the unit tests on the PC. The third checks that the tests catch
-deliberate mistakes; see `mutation-checks\README.md`.
+All three must pass. The first runs the unit tests on the PC. The second checks that the tests
+catch deliberate mistakes; see `mutation-checks\README.md`. The third is the lint gate: it fails
+on any lint warning that is not listed in `app\lint-baseline.xml`. When lint reports a baseline
+entry as no longer found, remove that entry from the file.
+
+The release build also runs a smaller lint check ("lint vital") that only looks for serious
+problems. It reports the baseline entries as "not found in the project". That message comes from
+the smaller check and does not mean they were fixed; `:app:lintDebug` decides.
 
 ## Build (Windows PowerShell, in this folder)
 

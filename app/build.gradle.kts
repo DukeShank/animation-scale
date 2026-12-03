@@ -37,6 +37,19 @@ android {
         }
     }
 
+    // Lint gate: app/lint-baseline.xml records the warnings that existed when the gate was set
+    // up. :app:lintDebug fails on every warning that is not in that file. Run it before each push.
+    lint {
+        baseline = file("lint-baseline.xml")
+        warningsAsErrors = true
+        abortOnError = true
+        // Newer library versions appear without any change in this project. Lint reports them,
+        // but they do not fail the gate.
+        informational += setOf(
+            "GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable"
+        )
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -51,11 +64,13 @@ kotlin {
 
 dependencies {
     // Google's Material design components (cards, button groups, top bar, dynamic colours) and
-    // the AndroidX libraries they build on. Same versions as the Open Headunit build on this PC.
+    // the AndroidX libraries they build on. Current stable versions as of December 2026, except
+    // core-ktx: 1.18 needs compileSdk 36.1, and 1.19 needs compileSdk 37 and Android Gradle
+    // plugin 9.1. core-ktx moves up together with the build tools.
     // None of them can reach the network: the app has no INTERNET permission.
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("com.google.android.material:material:1.10.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("com.google.android.material:material:1.14.0")
 
     // JUnit 4 for the unit tests in app/src/test. They run on the PC (no phone needed) with
     // .\gradlew.bat :app:testDebugUnitTest and are not part of the APK.
