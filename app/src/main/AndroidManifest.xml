@@ -3,11 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        The only permission this app asks for. It allows writing the three animation scales
+        The only permission this app needs granted. It allows writing the three animation scales
         in Android's global settings. Android grants it only through ADB, once:
         adb shell pm grant com.dukeshank.animationscale android.permission.WRITE_SECURE_SETTINGS
         tools:ignore tells the build checker that asking for a system-level permission is intended.
         There is deliberately no INTERNET permission: the app cannot send anything anywhere.
+        The finished APK also contains DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, added by the
+        AndroidX Core library for its own use. Only apps signed with this app's key can hold it,
+        and it needs no grant.
     -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
