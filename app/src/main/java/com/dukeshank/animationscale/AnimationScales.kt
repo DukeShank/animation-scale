@@ -16,6 +16,40 @@ object AnimationScales {
     /** Offered values: 0 switches animations off, 1 is Android's default. */
     val PRESETS = listOf(0f, 0.5f, 1f)
 
+    /** What happened when the app tried to write one value to all three settings. */
+    enum class WriteResult {
+        /** Android saved the value in all three settings. */
+        WRITTEN,
+
+        /** The value is not one of PRESETS, so nothing was written. */
+        REFUSED_VALUE,
+
+        /** Android reported that at least one of the three settings was not saved. */
+        NOT_SAVED
+    }
+
+    /**
+     * True only for the values in PRESETS. This is the second safety layer: the screen offers
+     * only these values, and this check refuses anything else even if the screen code is wrong.
+     * Keep it a fixed list; do not replace it with a range or a user-defined value.
+     */
+    fun isAllowed(value: Float): Boolean = value in PRESETS
+
+    /**
+     * Writes [value] to all three settings through [put], which returns false when Android did
+     * not save a setting. Nothing is written when [value] is not allowed. After a failed setting
+     * the remaining ones are still written, so the screen afterwards shows what Android holds.
+     * [put] is a parameter so that unit tests can run this without a phone.
+     */
+    fun write(value: Float, put: (key: String, value: Float) -> Boolean): WriteResult {
+        if (!isAllowed(value)) return WriteResult.REFUSED_VALUE
+        var allSaved = true
+        for (key in KEYS) {
+            if (!put(key, value)) allSaved = false
+        }
+        return if (allSaved) WriteResult.WRITTEN else WriteResult.NOT_SAVED
+    }
+
     /** Text for a stored value: "Off" for 0, otherwise the number with an x, e.g. "0.5x". */
     fun label(value: Float): String =
         if (value == 0f) "Off" else value.toString().removeSuffix(".0") + "x"

@@ -90,14 +90,27 @@ class MainActivity : AppCompatActivity() {
         checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
             PackageManager.PERMISSION_GRANTED
 
-    /** Writes one value to all three settings, then updates the screen. */
+    /**
+     * Writes one value to all three settings, shows the result, then updates the screen.
+     * AnimationScales.write decides whether the value may be written and reports whether
+     * Android saved it; this function only carries out the write and shows the answer.
+     */
     private fun applyScale(value: Float) {
+        val label = AnimationScales.label(value)
         try {
-            for (key in AnimationScales.KEYS) {
-                Settings.Global.putFloat(contentResolver, key, value)
+            val result = AnimationScales.write(value) { key, v ->
+                Settings.Global.putFloat(contentResolver, key, v)
             }
-            Snackbar.make(root, getString(R.string.speed_set, AnimationScales.label(value)),
-                Snackbar.LENGTH_SHORT).show()
+            when (result) {
+                AnimationScales.WriteResult.WRITTEN ->
+                    Snackbar.make(root, getString(R.string.speed_set, label),
+                        Snackbar.LENGTH_SHORT).show()
+                AnimationScales.WriteResult.REFUSED_VALUE ->
+                    Snackbar.make(root, getString(R.string.speed_value_refused, label),
+                        Snackbar.LENGTH_LONG).show()
+                AnimationScales.WriteResult.NOT_SAVED ->
+                    Snackbar.make(root, R.string.speed_not_saved, Snackbar.LENGTH_LONG).show()
+            }
         } catch (e: SecurityException) {
             Snackbar.make(root, getString(R.string.speed_refused, e.message ?: ""),
                 Snackbar.LENGTH_LONG).show()

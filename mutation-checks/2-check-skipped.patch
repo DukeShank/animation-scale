@@ -1,0 +1,10 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -42,7 +42,6 @@
+      * [put] is a parameter so that unit tests can run this without a phone.
+      */
+     fun write(value: Float, put: (key: String, value: Float) -> Boolean): WriteResult {
+-        if (!isAllowed(value)) return WriteResult.REFUSED_VALUE
+         var allSaved = true
+         for (key in KEYS) {
+             if (!put(key, value)) allSaved = false

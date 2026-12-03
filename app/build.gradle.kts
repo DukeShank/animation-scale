@@ -56,4 +56,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("com.google.android.material:material:1.10.0")
+
+    // JUnit 4 for the unit tests in app/src/test. They run on the PC (no phone needed) with
+    // .\gradlew.bat :app:testDebugUnitTest and are not part of the APK.
+    testImplementation("junit:junit:4.13.2")
 }

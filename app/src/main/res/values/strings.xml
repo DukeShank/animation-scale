@@ -17,6 +17,8 @@
     <string name="speed_custom">The three scales differ or use another value. Choose one to set all three.</string>
     <string name="speed_set">Animation speed set to %1$s</string>
     <string name="speed_refused">Android refused the change: %1$s</string>
+    <string name="speed_value_refused">Value refused: %1$s is not one of the offered values. Nothing was changed.</string>
+    <string name="speed_not_saved">Android did not save all three scales. The current values below show what is set now.</string>
 
     <string name="values_title">Current values</string>
     <string name="value_window">Window animation scale</string>

@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -45,7 +45,7 @@
+         if (!isAllowed(value)) return WriteResult.REFUSED_VALUE
+         var allSaved = true
+         for (key in KEYS) {
+-            if (!put(key, value)) allSaved = false
++            if (!put(key, value)) { allSaved = false; break }
+         }
+         return if (allSaved) WriteResult.WRITTEN else WriteResult.NOT_SAVED
+     }

@@ -1,0 +1,11 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -33,7 +33,7 @@
+      * only these values, and this check refuses anything else even if the screen code is wrong.
+      * Keep it a fixed list; do not replace it with a range or a user-defined value.
+      */
+-    fun isAllowed(value: Float): Boolean = value in PRESETS
++    fun isAllowed(value: Float): Boolean = value in 0f..1f
+ 
+     /**
+      * Writes [value] to all three settings through [put], which returns false when Android did
