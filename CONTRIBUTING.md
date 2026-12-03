@@ -1,7 +1,7 @@
 # Contributing
 
-Bugs and suggestions are welcome as issues in this repository. This is a one-person project:
-please open an issue before writing code, and describe the change there first.
+Pull requests are turned off for this repository. Please report bugs and suggestions as issues;
+changes are made by the maintainer.
 
 A useful bug report contains:
 
