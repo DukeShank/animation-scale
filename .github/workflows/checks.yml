@@ -1,0 +1,35 @@
+# Runs the unit tests and the lint gate on every push to main, and on a manual start.
+# No secrets and no signing: release APKs are built and signed on the maintainer's PC.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only access to the repository contents for every job; nothing here can write to it.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The job never pushes, so the access token is not kept in the checkout.
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Also checks that gradle/wrapper/gradle-wrapper.jar matches an official Gradle release.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - name: Unit tests and lint gate
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug

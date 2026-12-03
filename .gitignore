@@ -10,3 +10,5 @@ local.properties
 keystore/
 *.jks
 *.zip
+# Release files (signed APK and checksum) are prepared here and uploaded to GitHub, never committed
+release/
