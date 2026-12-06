@@ -5,23 +5,27 @@ import android.content.ClipData
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 
@@ -29,19 +33,21 @@ import com.google.android.material.snackbar.Snackbar
 class MainActivity : AppCompatActivity() {
 
     private lateinit var root: View
-    private lateinit var statusTitle: TextView
-    private lateinit var statusText: TextView
-    private lateinit var copyButton: MaterialButton
-    private lateinit var setupButton: MaterialButton
+    private lateinit var setupCard: View
     private lateinit var speedGroup: MaterialButtonToggleGroup
-    private lateinit var speedCustom: TextView
+    private lateinit var speedValue: TextView
+    private lateinit var speedHint: TextView
+    private lateinit var writeError: TextView
     private lateinit var valueViews: List<TextView>
 
     /** Button id for each preset, in the same order as AnimationScales.PRESETS. */
     private val presetButtons = listOf(R.id.speed_off, R.id.speed_half, R.id.speed_default)
 
-    /** True while the screen itself checks a button, so that this does not count as a tap. */
-    private var updatingUi = false
+    private val scaleObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (window.decorView.isShown) refresh()
+        }
+    }
 
     private val grantCommand: String
         get() = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
@@ -53,12 +59,17 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         root = findViewById(R.id.root)
-        statusTitle = findViewById(R.id.status_title)
-        statusText = findViewById(R.id.status_text)
-        copyButton = findViewById(R.id.copy_button)
-        setupButton = findViewById(R.id.setup_button)
+        val lightTheme = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK !=
+            Configuration.UI_MODE_NIGHT_YES
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = lightTheme
+            isAppearanceLightNavigationBars = lightTheme
+        }
+        setupCard = findViewById(R.id.setup_card)
         speedGroup = findViewById(R.id.speed_group)
-        speedCustom = findViewById(R.id.speed_custom)
+        speedValue = findViewById(R.id.speed_value)
+        speedHint = findViewById(R.id.speed_hint)
+        writeError = findViewById(R.id.write_error)
         valueViews = listOf(
             findViewById(R.id.value_window),
             findViewById(R.id.value_transition),
@@ -81,21 +92,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
-        speedGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (updatingUi || !isChecked) return@addOnButtonCheckedListener
-            val index = presetButtons.indexOf(checkedId)
-            if (index >= 0) applyScale(AnimationScales.PRESETS[index])
+        val config = resources.configuration
+        val stackPresets = config.fontScale >= 1.3f || config.screenWidthDp < 360
+        if (stackPresets) {
+            speedGroup.orientation = LinearLayout.VERTICAL
+            for (id in listOf(R.id.row_window, R.id.row_transition, R.id.row_animator)) {
+                findViewById<LinearLayout>(id).apply {
+                    orientation = LinearLayout.VERTICAL
+                    getChildAt(0).useFullWidth()
+                }
+            }
+        }
+        presetButtons.zip(AnimationScales.PRESETS).forEach { (id, preset) ->
+            findViewById<MaterialButton>(id).apply {
+                if (stackPresets) useFullWidth()
+                setOnClickListener { applyScale(preset) }
+            }
         }
 
-        // Opens the project page, where GitHub shows the README with the step-by-step setup.
-        setupButton.setOnClickListener { openAddress(getString(R.string.repo_url)) }
+        findViewById<TextView>(R.id.adb_command).text = grantCommand
+        findViewById<MaterialButton>(R.id.setup_button).setOnClickListener {
+            openAddress(getString(R.string.repo_url))
+        }
 
-        copyButton.setOnClickListener {
+        findViewById<MaterialButton>(R.id.copy_button).setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard.setPrimaryClip(ClipData.newPlainText("ADB command", grantCommand))
             // Android 13 and later confirm a copy themselves; a second message would repeat it.
@@ -103,6 +130,25 @@ class MainActivity : AppCompatActivity() {
                 Snackbar.make(root, R.string.copied, Snackbar.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun View.useFullWidth() {
+        layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+            width = MATCH_PARENT
+            weight = 0f
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AnimationScales.KEYS.forEach { key ->
+            contentResolver.registerContentObserver(Settings.Global.getUriFor(key), false, scaleObserver)
+        }
+    }
+
+    override fun onStop() {
+        contentResolver.unregisterContentObserver(scaleObserver)
+        super.onStop()
     }
 
     override fun onResume() {
@@ -148,68 +194,64 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** True once the permission has been granted with ADB. */
     private fun permissionGranted(): Boolean =
         checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
             PackageManager.PERMISSION_GRANTED
 
-    /**
-     * Writes one value to all three settings, shows the result, then updates the screen.
-     * AnimationScales.write decides whether the value may be written and reports whether
-     * Android saved it; this function only carries out the write and shows the answer.
-     */
     private fun applyScale(value: Float) {
-        val label = AnimationScales.label(value, getString(R.string.speed_off))
-        try {
-            val result = AnimationScales.write(value) { key, v ->
+        if (!permissionGranted()) {
+            refresh()
+            return
+        }
+        val result = try {
+            AnimationScales.write(value) { key, v ->
                 Settings.Global.putFloat(contentResolver, key, v)
             }
-            when (result) {
-                AnimationScales.WriteResult.WRITTEN ->
-                    Snackbar.make(root, getString(R.string.speed_set, label),
-                        Snackbar.LENGTH_SHORT).show()
-                AnimationScales.WriteResult.REFUSED_VALUE ->
-                    Snackbar.make(root, getString(R.string.speed_value_refused, label),
-                        Snackbar.LENGTH_LONG).show()
-                AnimationScales.WriteResult.NOT_SAVED ->
-                    Snackbar.make(root, R.string.speed_not_saved, Snackbar.LENGTH_LONG).show()
-            }
         } catch (e: SecurityException) {
-            Snackbar.make(root, getString(R.string.speed_refused, e.message ?: ""),
-                Snackbar.LENGTH_LONG).show()
+            refresh()
+            showWriteError(R.string.speed_refused)
+            return
         }
-        refresh()
+        val confirmedPreset = refresh()
+        when {
+            result == AnimationScales.WriteResult.REFUSED_VALUE -> showWriteError(R.string.speed_value_refused)
+            result != AnimationScales.WriteResult.WRITTEN || confirmedPreset != value ->
+                showWriteError(R.string.speed_not_saved)
+            else -> {
+                writeError.visibility = View.GONE
+                val label = AnimationScales.label(value, getString(R.string.speed_off))
+                Snackbar.make(root, getString(R.string.speed_set, label), Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
-    /** Reads the permission state and the three settings, and shows them. */
-    private fun refresh() {
-        val granted = permissionGranted()
-        // The icon in front of the title: a tick when ready, a warning while the permission is
-        // missing, tinted with the theme's primary or error colour.
-        val iconColor = MaterialColors.getColor(statusTitle,
-            if (granted) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError)
-        statusTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            if (granted) R.drawable.ic_check_circle else R.drawable.ic_warning, 0, 0, 0)
-        TextViewCompat.setCompoundDrawableTintList(statusTitle, ColorStateList.valueOf(iconColor))
-        statusTitle.setText(if (granted) R.string.status_granted_title else R.string.status_missing_title)
-        statusText.text = if (granted) getString(R.string.status_granted_text)
-            else getString(R.string.status_missing_text, grantCommand)
-        copyButton.visibility = if (granted) View.GONE else View.VISIBLE
-        setupButton.visibility = copyButton.visibility
+    private fun showWriteError(message: Int) {
+        writeError.setText(message)
+        writeError.visibility = View.VISIBLE
+    }
 
-        val values = AnimationScales.KEYS.map { Settings.Global.getFloat(contentResolver, it, 1f) }
+    private fun refresh(): Float? {
+        val granted = permissionGranted()
+        setupCard.visibility = if (granted) View.GONE else View.VISIBLE
+        val values = AnimationScales.KEYS.map { key ->
+            AnimationScales.readValue(Settings.Global.getString(contentResolver, key))
+        }
         val offText = getString(R.string.speed_off)
-        values.forEachIndexed { i, v -> valueViews[i].text = AnimationScales.label(v, offText) }
+        values.forEachIndexed { index, value ->
+            valueViews[index].text = value?.let { AnimationScales.label(it, offText) }
+                ?: getString(R.string.value_unavailable)
+        }
 
         val preset = AnimationScales.commonPreset(values)
-        updatingUi = true
-        if (preset != null) {
-            speedGroup.check(presetButtons[AnimationScales.PRESETS.indexOf(preset)])
-        } else {
-            speedGroup.clearChecked()
+        val presetIndex = AnimationScales.PRESETS.indexOf(preset)
+        if (presetIndex >= 0) speedGroup.check(presetButtons[presetIndex]) else speedGroup.clearChecked()
+        speedValue.text = when {
+            preset != null -> AnimationScales.label(preset, offText)
+            null in values -> getString(R.string.value_unavailable)
+            else -> getString(R.string.speed_custom)
         }
-        updatingUi = false
-        speedCustom.visibility = if (preset == null) View.VISIBLE else View.GONE
+        speedHint.setText(if (granted) R.string.speed_subtitle else R.string.presets_disabled)
         for (id in presetButtons) findViewById<View>(id).isEnabled = granted
+        return preset
     }
 }

@@ -8,6 +8,8 @@ animator duration) to Off, 0.5x or 1x, so that Developer options can stay switch
 - No internet permission, no background service, no boot receiver. It collects no data.
 - The values are stored by Android and stay set after a restart. Switching Developer options
   off later resets them to 1x; open the app and choose again.
+- The screen follows changes to the three Android settings while open. A preset is shown as
+  applied after the app reads back all three scales.
 - The (i) icon in the top bar shows the version, privacy note, disclaimer and licenses.
 
 ## Requirements
@@ -22,17 +24,17 @@ Download `AnimationScale-<version>.apk` and `AnimationScale-<version>.apk.sha256
 Releases page of this repository. The APK is built and signed on the maintainer's PC. It does
 not come from Google Play, so Android may show a warning when it is installed.
 
-Three checks, none of which needs an account (examples for version 1.2, in PowerShell):
+Three checks, none of which needs an account (examples for version 1.3, in PowerShell):
 
 1. **Checksum.** The value printed by this command must equal the one in the `.sha256` file and
    in the release notes:
    ```
-   Get-FileHash AnimationScale-1.2.apk -Algorithm SHA256
+   Get-FileHash AnimationScale-1.3.apk -Algorithm SHA256
    ```
-   On Linux or macOS: `sha256sum -c AnimationScale-1.2.apk.sha256`.
+   On Linux or macOS: `sha256sum -c AnimationScale-1.3.apk.sha256`.
 2. **Signing certificate.** `apksigner` is part of the Android SDK build-tools:
    ```
-   apksigner verify --print-certs AnimationScale-1.2.apk
+   apksigner verify --print-certs AnimationScale-1.3.apk
    ```
    The line `Signer #1 certificate SHA-256 digest` must show
    `99d1fa756b1c2b6a2fd60516908b900d9ed38e837247ef5d2f967f2c826eede7`.
@@ -41,13 +43,13 @@ Three checks, none of which needs an account (examples for version 1.2, in Power
 3. **Release integrity.** Releases are immutable: their files cannot be changed after
    publishing. With the GitHub CLI, this confirms that a file belongs to the release:
    ```
-   gh release verify-asset v1.2 AnimationScale-1.2.apk --repo DukeShank/animation-scale
+   gh release verify-asset v1.3 AnimationScale-1.3.apk --repo DukeShank/animation-scale
    ```
 
 ## Install and grant
 
 ```
-adb install AnimationScale-1.2.apk
+adb install AnimationScale-1.3.apk
 adb shell pm grant com.dukeshank.animationscale android.permission.WRITE_SECURE_SETTINGS
 ```
 

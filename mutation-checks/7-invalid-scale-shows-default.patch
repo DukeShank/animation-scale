@@ -1,0 +1,9 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -60,5 +60,5 @@
+     /** Android defaults an unset scale to 1x. Invalid stored values are unknown. */
+     fun readValue(raw: String?): Float? {
+         if (raw == null) return 1f
+-        return raw.toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f }
++        return raw.toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f } ?: 1f
+     }

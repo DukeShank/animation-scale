@@ -1,0 +1,9 @@
+--- a/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
++++ b/app/src/main/java/com/dukeshank/animationscale/AnimationScales.kt
+@@ -67,6 +67,5 @@
+     fun commonPreset(values: List<Float?>): Float? {
+-        if (values.size != KEYS.size) return null
+         val first = values.firstOrNull() ?: return null
+         return if (values.all { it == first } && first in PRESETS) first else null
+     }
+ }

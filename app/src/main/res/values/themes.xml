@@ -3,4 +3,34 @@
     <!-- Material 3, light or dark following the system setting. Colours come from the
          wallpaper palette when available (applied in MainActivity). -->
     <style name="Theme.AnimationScale" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Widget.AnimationScale.Preset" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="backgroundTint">@color/preset_background</item>
+    </style>
+
+    <style name="Widget.AnimationScale.ValueRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:screenReaderFocusable">true</item>
+    </style>
+
+    <style name="Widget.AnimationScale.ValueLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
+    <style name="Widget.AnimationScale.Value" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
 </resources>

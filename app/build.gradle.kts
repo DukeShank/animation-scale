@@ -13,8 +13,8 @@ android {
         applicationId = "com.dukeshank.animationscale"
         minSdk = 30
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // The release key lives in the keystore folder, which .gitignore keeps out of version control.
@@ -38,6 +38,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         release {
             // The app is tiny; code shrinking would only make it harder to inspect.
             isMinifyEnabled = false

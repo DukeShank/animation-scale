@@ -7,5 +7,5 @@
 -        if (value == 0f) offText else value.toString().removeSuffix(".0") + "x"
 +        if (value == 0f) "Off" else value.toString().removeSuffix(".0") + "x"
  
-     /** The preset all three settings share, or null when they differ or match no preset. */
-     fun commonPreset(values: List<Float>): Float? {
+     /** Android defaults an unset scale to 1x. Invalid stored values are unknown. */
+     fun readValue(raw: String?): Float? {

@@ -94,6 +94,24 @@ class AnimationScalesTest {
     }
 
     @Test
+    fun `an unset scale defaults to one but an invalid stored value is unavailable`() {
+        assertEquals(1f, AnimationScales.readValue(null))
+        assertEquals(0f, AnimationScales.readValue("0.0"))
+        assertEquals(0.5f, AnimationScales.readValue("0.5"))
+        assertEquals(2f, AnimationScales.readValue("2"))
+        for (raw in listOf("", "bogus", "-1", "NaN", "Infinity", "1e100")) {
+            assertNull(raw, AnimationScales.readValue(raw))
+        }
+    }
+
+    @Test
+    fun `partial or unreadable settings never confirm a preset`() {
+        assertNull(AnimationScales.commonPreset(listOf(1f, 1f)))
+        assertNull(AnimationScales.commonPreset(listOf(1f, 1f, 1f, 1f)))
+        assertNull(AnimationScales.commonPreset(listOf(1f, null, 1f)))
+    }
+
+    @Test
     fun `common preset is found only when all three values match a preset`() {
         for (value in AnimationScales.PRESETS) {
             assertEquals(value, AnimationScales.commonPreset(listOf(value, value, value)))

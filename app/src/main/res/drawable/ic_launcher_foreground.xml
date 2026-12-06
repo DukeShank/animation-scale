@@ -1,25 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon symbol: a gauge with its needle towards the fast side. Drawn inside the central
-     66 dp safe zone of the 108 dp adaptive-icon canvas. -->
+<!-- Two offset animation frames and a play symbol inside the adaptive icon's safe area. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Dial: a 240-degree arc open at the bottom -->
     <path
-        android:pathData="M31.45,66.21 A24,24 0 1,1 76.55,66.21"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round" />
-    <!-- Needle -->
-    <path
-        android:pathData="M54,58 L66.02,45.98"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round" />
-    <!-- Hub -->
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M65,35Q65,30 60,30H34Q29,30 29,35V60Q29,65 34,65H36
+                          M48,42H74Q79,42 79,47V72Q79,77 74,77H48Q43,77 43,72V47Q43,42 48,42Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M49,58 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z" />
+        android:pathData="M56,51L69,59.5L56,68Z" />
 </vector>

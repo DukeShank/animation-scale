@@ -1,30 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Animation Scale</string>
+    <string name="screen_title">Animation Scale</string>
 
-    <string name="status_granted_title">Ready</string>
-    <string name="status_granted_text">This app can change the animation scales.</string>
-    <string name="status_missing_title">Permission needed</string>
-    <string name="status_missing_text">Grant it once from the PC with ADB:\n%1$s\n\nStep-by-step setup: see the README on the project page.</string>
+    <string name="status_missing_title">ADB setup required</string>
+    <string name="status_missing_text">Connect your phone to a computer and run this command once to enable presets.</string>
     <string name="copy_command">Copy ADB command</string>
     <string name="copied">Command copied</string>
     <string name="setup_guide">Setup guide</string>
 
-    <string name="speed_title">Animation speed</string>
-    <string name="speed_subtitle">Sets the window, transition and animator duration scales together.</string>
+    <string name="speed_title">System animation scale</string>
+    <string name="speed_subtitle">Choose a preset to set all three scales.</string>
+    <string name="presets_disabled">Complete ADB setup to change the scales.</string>
     <string name="speed_off">Off</string>
     <string name="speed_half">0.5x</string>
     <string name="speed_default">1x</string>
-    <string name="speed_custom">The three scales differ or use another value. Choose one to set all three.</string>
-    <string name="speed_set">Animation speed set to %1$s</string>
-    <string name="speed_refused">Android refused the change: %1$s</string>
-    <string name="speed_value_refused">Value refused: %1$s is not one of the offered values. Nothing was changed.</string>
-    <string name="speed_not_saved">Android did not save all three scales. The current values below show what is set now.</string>
+    <string name="speed_custom">Custom</string>
+    <string name="speed_set">All three scales set to %1$s</string>
+    <string name="speed_refused">Android denied the change. Check ADB setup and try the preset again.</string>
+    <string name="speed_value_refused">Choose Off, 0.5x or 1x.</string>
+    <string name="speed_not_saved">Android didn’t confirm all three scales. Check the current values below and try the preset again.</string>
 
     <string name="values_title">Current values</string>
     <string name="value_window">Window animation scale</string>
     <string name="value_transition">Transition animation scale</string>
     <string name="value_animator">Animator duration scale</string>
+    <string name="value_unavailable">Unavailable</string>
 
     <!-- About dialog. The repository address is written once, in repo_url. -->
     <string name="repo_url" translatable="false">https://github.com/DukeShank/animation-scale</string>
@@ -37,5 +38,5 @@
     <string name="licenses_title">Apache License 2.0</string>
     <string name="no_browser">No app found to open the address.</string>
 
-    <string name="footer">Values stay set after a restart. Switching Developer options off resets them to 1x; open this app and choose again.</string>
+    <string name="footer">Switching Developer options off resets the scales to 1x.</string>
 </resources>

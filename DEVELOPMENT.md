@@ -6,7 +6,7 @@ Building, testing and releasing Animation Scale. For users, see [README.md](READ
 
 | File | Holds |
 | --- | --- |
-| `app/src/main/java/.../AnimationScales.kt` | The decisions, without Android calls: which values may be written (`isAllowed`), the write itself with its result (`write`), labels, and the shared preset. Unit-tested on the PC. |
+| `app/src/main/java/.../AnimationScales.kt` | The preset allowlist, write results, parsing, and shared-preset detection. Unit-tested without Android calls. |
 | `app/src/main/java/.../TextReflow.kt` | Joins the fixed-width lines of the license text into paragraphs for the license dialog. Unit-tested. |
 | `app/src/main/java/.../MainActivity.kt` | The only screen: shows the permission state and current values, carries out the write, shows the About dialog. |
 | `app/src/main/res/layout/activity_main.xml` | Screen layout. |
@@ -67,6 +67,12 @@ be backed up outside the project: without it, no update can be installed over an
 
 ## Install on a test phone
 
+For a development build, run `gradlew.bat :app:assembleDebug` and install
+`app\build\outputs\apk\debug\app-debug.apk`. It appears as **Animation Scale Dev**.
+Use the ADB grant command shown in that copy. Both editions act on the same system scales.
+
+For a signed release build:
+
 ```
 $env:Path += ";$env:ANDROID_HOME\platform-tools"
 adb install -r app\build\outputs\apk\release\app-release.apk
@@ -85,15 +91,15 @@ needed only after a new install. The last line must print the same checksum as `
 2. Copy the APK under its release name and write its checksum file:
    ```
    New-Item -ItemType Directory release -Force | Out-Null
-   Copy-Item app\build\outputs\apk\release\app-release.apk release\AnimationScale-1.2.apk
-   "$((Get-FileHash release\AnimationScale-1.2.apk -Algorithm SHA256).Hash.ToLower())  AnimationScale-1.2.apk" | Set-Content -Encoding ascii -NoNewline release\AnimationScale-1.2.apk.sha256
+   Copy-Item app\build\outputs\apk\release\app-release.apk release\AnimationScale-1.3.apk
+   "$((Get-FileHash release\AnimationScale-1.3.apk -Algorithm SHA256).Hash.ToLower())  AnimationScale-1.3.apk" | Set-Content -Encoding ascii -NoNewline release\AnimationScale-1.3.apk.sha256
    ```
    The `.sha256` file has the format that `sha256sum -c` reads, without a Windows line ending.
    `.gitignore` excludes `release/`.
 3. Tag the commit and push it together with the tag:
    ```
-   git tag -a v1.2 -m "Animation Scale 1.2"
-   git push origin main v1.2
+   git tag -a v1.3 -m "Animation Scale 1.3"
+   git push origin main v1.3
    ```
 4. On GitHub, create a **draft** release for the tag, attach both files, and write the notes:
    the changes for users, the APK's SHA-256 and the signing certificate's SHA-256.

@@ -58,8 +58,15 @@ object AnimationScales {
     fun label(value: Float, offText: String): String =
         if (value == 0f) offText else value.toString().removeSuffix(".0") + "x"
 
-    /** The preset all three settings share, or null when they differ or match no preset. */
-    fun commonPreset(values: List<Float>): Float? {
+    /** Android defaults an unset scale to 1x. Invalid stored values are unknown. */
+    fun readValue(raw: String?): Float? {
+        if (raw == null) return 1f
+        return raw.toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f }
+    }
+
+    /** The preset all three settings share, or null for incomplete or custom values. */
+    fun commonPreset(values: List<Float?>): Float? {
+        if (values.size != KEYS.size) return null
         val first = values.firstOrNull() ?: return null
         return if (values.all { it == first } && first in PRESETS) first else null
     }

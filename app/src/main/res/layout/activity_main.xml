@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's only screen: top bar, then three cards (status, speed choice, current values). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -10,8 +9,9 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:title="@string/app_name" />
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        app:title="@string/screen_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -22,43 +22,56 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
-            <!-- Status card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/setup_card"
                 style="?attr/materialCardViewFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorTertiaryContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
-                    <!-- Status title with its icon (tick or warning) in front, set and tinted
-                         in MainActivity.refresh(). One TextView instead of an icon and a text. -->
                     <TextView
-                        android:id="@+id/status_title"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:drawablePadding="12dp"
-                        android:gravity="center_vertical"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                        android:accessibilityHeading="true"
+                        android:text="@string/status_missing_title"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnTertiaryContainer" />
 
                     <TextView
-                        android:id="@+id/status_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
+                        android:text="@string/status_missing_text"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="?attr/colorOnTertiaryContainer" />
+
+                    <TextView
+                        android:id="@+id/adb_command"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="?attr/colorSurfaceContainerLowest"
+                        android:fontFamily="monospace"
+                        android:padding="12dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurface"
                         android:textIsSelectable="true" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/copy_button"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="?attr/materialButtonStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -69,166 +82,149 @@
                         style="?attr/borderlessButtonStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_guide" />
+                        android:text="@string/setup_guide"
+                        android:textColor="?attr/colorOnTertiaryContainer" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Speed card -->
             <com.google.android.material.card.MaterialCardView
                 style="?attr/materialCardViewFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/speed_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                    android:padding="20dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/speed_title"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/speed_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/speed_subtitle"
+                        android:textAppearance="?attr/textAppearanceDisplaySmall"
+                        android:textColor="?attr/colorPrimary" />
+
+                    <TextView
+                        android:id="@+id/speed_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <!-- saveEnabled="false" on the buttons: a restored selection (for example after
-                         switching between light and dark mode) would count as a tap and write the
-                         value again. The screen reads the real values from Android instead. -->
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/speed_group"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        app:selectionRequired="true"
                         app:singleSelection="true">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/speed_off"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:saveEnabled="false"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            style="@style/Widget.AnimationScale.Preset"
                             android:text="@string/speed_off" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/speed_half"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:saveEnabled="false"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            style="@style/Widget.AnimationScale.Preset"
                             android:text="@string/speed_half" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/speed_default"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:saveEnabled="false"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            style="@style/Widget.AnimationScale.Preset"
                             android:text="@string/speed_default" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <TextView
-                        android:id="@+id/speed_custom"
+                        android:id="@+id/write_error"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/speed_custom"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorError"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Current values card -->
             <com.google.android.material.card.MaterialCardView
-                style="?attr/materialCardViewFilledStyle"
+                style="?attr/materialCardViewOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="16dp"
+                app:strokeColor="?attr/colorOutlineVariant">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:accessibilityHeading="true"
                         android:text="@string/values_title"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="6dp">
+                        android:id="@+id/row_window"
+                        style="@style/Widget.AnimationScale.ValueRow">
 
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/value_window"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+                            style="@style/Widget.AnimationScale.ValueLabel"
+                            android:text="@string/value_window" />
 
                         <TextView
                             android:id="@+id/value_window"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceLabelLarge"
-                            android:textColor="?attr/colorPrimary" />
+                            style="@style/Widget.AnimationScale.Value" />
                     </LinearLayout>
 
-                    <LinearLayout
+                    <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="6dp">
+                        android:layout_height="wrap_content" />
+
+                    <LinearLayout
+                        android:id="@+id/row_transition"
+                        style="@style/Widget.AnimationScale.ValueRow">
 
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/value_transition"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+                            style="@style/Widget.AnimationScale.ValueLabel"
+                            android:text="@string/value_transition" />
 
                         <TextView
                             android:id="@+id/value_transition"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceLabelLarge"
-                            android:textColor="?attr/colorPrimary" />
+                            style="@style/Widget.AnimationScale.Value" />
                     </LinearLayout>
 
-                    <LinearLayout
+                    <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="6dp">
+                        android:layout_height="wrap_content" />
+
+                    <LinearLayout
+                        android:id="@+id/row_animator"
+                        style="@style/Widget.AnimationScale.ValueRow">
 
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/value_animator"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+                            style="@style/Widget.AnimationScale.ValueLabel"
+                            android:text="@string/value_animator" />
 
                         <TextView
                             android:id="@+id/value_animator"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceLabelLarge"
-                            android:textColor="?attr/colorPrimary" />
+                            style="@style/Widget.AnimationScale.Value" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

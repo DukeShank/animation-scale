@@ -28,6 +28,10 @@ $expected = [ordered]@{
         'label uses the given off text for 0 and the number with x otherwise')
     '6-reflow-keeps-line-breaks.patch' = @(
         'lines inside a paragraph are joined and paragraphs stay separate')
+    '7-invalid-scale-shows-default.patch' = @(
+        'an unset scale defaults to one but an invalid stored value is unavailable')
+    '8-partial-settings-confirm-preset.patch' = @(
+        'partial or unreadable settings never confirm a preset')
 }
 
 # Windows PowerShell 5.1 turns error output of programs into script errors under 'Stop', so
